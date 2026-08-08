@@ -1,0 +1,98 @@
+version: 2
+project_name: portwatch
+
+before:
+  hooks:
+    - go mod tidy
+
+builds:
+  - id: portwatch
+    main: ./cmd/portwatch
+    binary: portwatch
+    # portwatch calls macOS libproc through cgo, so CGO cannot be disabled and
+    # each architecture needs a matching clang target.
+    env:
+      - CGO_ENABLED=1
+    goos:
+      - darwin
+    goarch:
+      - amd64
+      - arm64
+    overrides:
+      - goos: darwin
+        goarch: amd64
+        env:
+          - CC=clang -arch x86_64
+      - goos: darwin
+        goarch: arm64
+        env:
+          - CC=clang -arch arm64
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X main.version={{ .Version }}
+
+archives:
+  - id: default
+    ids:
+      - portwatch
+    formats:
+      - tar.gz
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    files:
+      - README.md
+      - LICENSE
+
+checksum:
+  name_template: checksums.txt
+
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"
+      - "^chore:"
+      - "^ci:"
+
+release:
+  github:
+    owner: el-esnawy
+    name: portwatch
+  draft: false
+  prerelease: auto
+
+# Homebrew distributes prebuilt binaries as casks, not formulas — `brews:` is
+# deprecated. Users still install it the usual way:
+#   brew install el-esnawy/tap/portwatch
+homebrew_casks:
+  - name: portwatch
+    ids:
+      - default
+    binaries:
+      - portwatch
+    repository:
+      owner: el-esnawy
+      name: homebrew-tap
+      branch: main
+      # A repo-scoped PAT stored as the HOMEBREW_TAP_GITHUB_TOKEN secret. The
+      # workflow's default GITHUB_TOKEN cannot push to a different repository.
+      token: "{{ .Env.HOMEBREW_TAP_GITHUB_TOKEN }}"
+    directory: Casks
+    homepage: "https://github.com/el-esnawy/portwatch"
+    description: "Interactive table of the ports open on your Mac, with one-key process close"
+    license: "MIT"
+    commit_author:
+      name: goreleaserbot
+      email: bot@goreleaser.com
+    hooks:
+      post:
+        # The binary is downloaded and unsigned, so macOS quarantines it and
+        # Gatekeeper refuses to run it. Strip the flag on install.
+        install: |
+          system_command "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "#{staged_path}/portwatch"]
+    caveats: |
+      macOS only shows you the processes you own. To see ports held by other
+      users, including system daemons, run portwatch with sudo:
+
+        sudo portwatch

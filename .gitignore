@@ -1,0 +1,4 @@
+/dist/
+/portwatch
+*.out
+.DS_Store
