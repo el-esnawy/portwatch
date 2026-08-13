@@ -11,7 +11,7 @@ class Portwatch < Formula
   desc "Interactive table of the ports open on your Mac, with one-key process close"
   homepage "https://github.com/el-esnawy/portwatch"
   url "https://github.com/el-esnawy/portwatch/archive/refs/tags/v0.1.0.tar.gz"
-  sha256 "0000000000000000000000000000000000000000000000000000000000000000"
+  sha256 "9a22afc006cfb4d3d65abdcb1f457d183c06005fdd1e494accfe460168f04146"
   license "MIT"
   head "https://github.com/el-esnawy/portwatch.git", branch: "main"
 
