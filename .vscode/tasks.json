@@ -1,0 +1,33 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Pin portwatch repository",
+			"type": "shell",
+			"command": "repo_id=\"$(gh api graphql -f 'query=query { repository(owner: \\\"el-esnawy\\\", name: \\\"portwatch\\\") { id } }' --jq '.data.repository.id')\" && gh api graphql -f 'query=mutation($repositoryId: ID!) { updatePinnedRepository(input: { repositoryId: $repositoryId }) { pinnedRepository { nameWithOwner } } }' -f \"repositoryId=$repo_id\" && gh repo view el-esnawy/portwatch --json url,visibility,isPinnedToProfile",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Pin portwatch repository",
+			"type": "shell",
+			"command": "repo_id=\"$(gh api graphql -f 'query=query { repository(owner: \"el-esnawy\", name: \"portwatch\") { id } }' --jq '.data.repository.id')\" && gh api graphql -f 'query=mutation($repositoryId: ID!) { updatePinnedRepository(input: { repositoryId: $repositoryId }) { pinnedRepository { nameWithOwner } } }' -f \"repositoryId=$repo_id\" && gh repo view el-esnawy/portwatch --json url,visibility,isPinnedToProfile",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Pin portwatch repository",
+			"type": "shell",
+			"command": "repo_id=\"$(gh api graphql -f 'query=query($owner: String!, $name: String!) { repository(owner: $owner, name: $name) { id } }' -f owner=el-esnawy -f name=portwatch --jq '.data.repository.id')\" && gh api graphql -f 'query=mutation($repositoryId: ID!) { updatePinnedRepository(input: { repositoryId: $repositoryId }) { pinnedRepository { nameWithOwner } } }' -f \"repositoryId=$repo_id\" && gh repo view el-esnawy/portwatch --json url,visibility,isPinnedToProfile",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Pin portwatch repository via GraphQL variables",
+			"type": "shell",
+			"command": "repo_id=\"$(gh api graphql -f 'query=query($owner: String!, $name: String!) { repository(owner: $owner, name: $name) { id } }' -f owner=el-esnawy -f name=portwatch --jq '.data.repository.id')\" && gh api graphql -f 'query=mutation($repositoryId: ID!) { updatePinnedRepository(input: { repositoryId: $repositoryId }) { pinnedRepository { nameWithOwner } } }' -f \"repositoryId=$repo_id\" && gh repo view el-esnawy/portwatch --json url,visibility,isPinnedToProfile",
+			"isBackground": false,
+			"problemMatcher": []
+		}
+	]
+}
